@@ -1,0 +1,12 @@
+[
+  {
+    "targets": [
+      "node-exporter:9100"
+    ],
+    "labels": {
+      "node": "app-node-1",
+      "role": "application",
+      "environment": "dev"
+    }
+  }
+]

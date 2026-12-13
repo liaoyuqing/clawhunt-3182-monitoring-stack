@@ -1,0 +1,343 @@
+name: clawhunt-monitoring
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-healthcheck-defaults: &hc
+  interval: 10s
+  timeout: 5s
+  retries: 12
+
+services:
+  # ------------------------------------------------------------------ metrics
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: mon-prometheus
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        sed -e "s|__SCRAPE_INTERVAL__|$${SCRAPE_INTERVAL:-15s}|g" \
+            -e "s|__ENVIRONMENT__|$${ENVIRONMENT:-dev}|g" \
+            /etc/prometheus/prometheus.yml.tmpl > /tmp/prometheus.yml
+        exec /bin/prometheus \
+          --config.file=/tmp/prometheus.yml \
+          --storage.tsdb.path=/prometheus \
+          --storage.tsdb.retention.time=$${RETENTION:-30d} \
+          --web.enable-lifecycle \
+          --web.listen-address=0.0.0.0:9090
+    environment:
+      SCRAPE_INTERVAL: ${SCRAPE_INTERVAL:-15s}
+      ENVIRONMENT: ${ENVIRONMENT:-dev}
+      RETENTION: ${MONITORING_RETENTION_DAYS:-30}d
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml.tmpl:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+      - ./prometheus/targets:/etc/prometheus/targets:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    logging: *default-logging
+    depends_on:
+      - alertmanager
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: mon-alertmanager
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.listen-address=0.0.0.0:9093
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "127.0.0.1:9093:9093"
+    logging: *default-logging
+
+  # ------------------------------------------------------------------- grafana
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: mon-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_ALLOW_ORG_CREATE: "false"
+      GF_AUTH_DISABLE_LOGIN_FORM: "false"
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://monitoring.internal.example:3000}
+      GF_RENDERING_SERVER_URL: http://renderer:8081/render
+      GF_RENDERING_CALLBACK_URL: http://grafana:3000/
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/host.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    secrets:
+      - grafana_admin_password
+    logging: *default-logging
+    depends_on:
+      - prometheus
+      - renderer
+
+  renderer:
+    image: grafana/grafana-image-renderer:3.11.6
+    container_name: mon-renderer
+    restart: unless-stopped
+    environment:
+      ENABLE_METRICS: "true"
+      RENDERING_MODE: default
+    ports:
+      - "127.0.0.1:8081:8081"
+    logging: *default-logging
+
+  # ------------------------------------------------------- monitored database
+  postgres:
+    image: postgres:16
+    container_name: mon-postgres
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - wal_keep_size=256MB
+      - -c
+      - hot_standby=on
+      - -c
+      - max_connections=100
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: appdb
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_superuser_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    secrets:
+      - pg_superuser_password
+      - pg_monitor_password
+      - pg_replication_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    logging: *default-logging
+
+  postgres-replica:
+    image: postgres:16
+    container_name: mon-postgres-replica
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/usr/local/bin/replica-entrypoint.sh"]
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres-replica-data:/var/lib/postgresql/data
+      - ./postgres/replica-entrypoint.sh:/usr/local/bin/replica-entrypoint.sh:ro
+    secrets:
+      - pg_replication_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d appdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging: *default-logging
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    container_name: mon-postgres-exporter
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_URI: postgresql://postgres:5432/appdb?sslmode=disable
+      DATA_SOURCE_USER: monitor
+      DATA_SOURCE_PASS_FILE: /run/secrets/pg_monitor_password
+      PG_EXPORTER_EXTEND_QUERY_PATH: /etc/postgres-exporter/queries.yaml
+      PG_EXPORTER_AUTO_DISCOVER_DATABASES: "false"
+    volumes:
+      - ./postgres_exporter/queries.yaml:/etc/postgres-exporter/queries.yaml:ro
+    ports:
+      - "127.0.0.1:9187:9187"
+    secrets:
+      - pg_monitor_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *default-logging
+
+  # ---------------------------------------------------------- monitored cache
+  redis:
+    image: redis:7.2-alpine
+    container_name: mon-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --maxmemory
+      - 8mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    logging: *default-logging
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.62.0
+    container_name: mon-redis-exporter
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    ports:
+      - "127.0.0.1:9121:9121"
+    depends_on:
+      redis:
+        condition: service_healthy
+    logging: *default-logging
+
+  # ------------------------------------------------------------ node exporters
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: mon-node-exporter
+    restart: unless-stopped
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/host/root
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro,rslave
+    ports:
+      - "127.0.0.1:9100:9100"
+    logging: *default-logging
+
+  # cAdvisor provides per-container CPU/memory/network. It is profile-gated
+  # because its image lives on a registry that the dev host cannot reach; on
+  # Linux application nodes run it with:
+  #   docker compose --profile cadvisor up -d cadvisor
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: mon-cadvisor
+    profiles: ["cadvisor"]
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    logging: *default-logging
+
+  # Container restart counter from the Docker Engine API. Keeps the host
+  # dashboard populated on hosts where the cAdvisor registry is unreachable.
+  docker-metrics:
+    image: python:3.12-alpine
+    container_name: mon-docker-metrics
+    restart: unless-stopped
+    command: ["python", "/app/docker_metrics.py", "--listen", "0.0.0.0:9104"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./scripts/docker_metrics.py:/app/docker_metrics.py:ro
+    ports:
+      - "127.0.0.1:9104:9104"
+    logging: *default-logging
+
+  # ------------------------------------------------------------ demo workload
+  loadgen-db:
+    image: postgres:16
+    container_name: mon-loadgen-db
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -eu
+        export PGPASSWORD="$$(cat /run/secrets/pg_superuser_password)"
+        until pg_isready -h postgres -U app -d appdb >/dev/null 2>&1; do sleep 2; done
+        pgbench -h postgres -U app -i appdb >/dev/null 2>&1 || true
+        while true; do
+          pgbench -h postgres -U app -c 2 -T 20 appdb >/dev/null 2>&1 || true
+          psql -h postgres -U app -d appdb -c "UPDATE pgbench_accounts SET abalance = abalance + 1 WHERE aid % 97 = 0" >/dev/null 2>&1 || true
+          psql -h postgres -U app -d appdb -c "SELECT pg_sleep(0.15)" >/dev/null 2>&1 || true
+          sleep 1
+        done
+    secrets:
+      - pg_superuser_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *default-logging
+
+  loadgen-cache:
+    image: redis:7.2-alpine
+    container_name: mon-loadgen-cache
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        until redis-cli -h redis ping >/dev/null 2>&1; do sleep 2; done
+        VALUE="$$(head -c 65536 /dev/zero | tr '\0' 'x')"
+        while true; do
+          i=1
+          while [ $$i -le 150 ]; do
+            redis-cli -h redis set "load:$$i" "$$VALUE" >/dev/null
+            redis-cli -h redis get "load:$$i" >/dev/null
+            i=$$((i + 1))
+          done
+          j=1
+          while [ $$j -le 60 ]; do
+            redis-cli -h redis get "missing:$$j" >/dev/null
+            j=$$((j + 1))
+          done
+          sleep 1
+        done
+    depends_on:
+      redis:
+        condition: service_healthy
+    logging: *default-logging
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:
+  postgres-data:
+  postgres-replica-data:
+
+secrets:
+  grafana_admin_password:
+    file: ./secrets/grafana_admin_password
+  pg_superuser_password:
+    file: ./secrets/pg_superuser_password
+  pg_monitor_password:
+    file: ./secrets/pg_monitor_password
+  pg_replication_password:
+    file: ./secrets/pg_replication_password

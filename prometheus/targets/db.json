@@ -1,0 +1,12 @@
+[
+  {
+    "targets": [
+      "postgres-exporter:9187"
+    ],
+    "labels": {
+      "node": "db-node-1",
+      "role": "database",
+      "environment": "dev"
+    }
+  }
+]

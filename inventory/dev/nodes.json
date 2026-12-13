@@ -1,0 +1,22 @@
+{
+  "environment": "dev",
+  "nodes": [
+    {
+      "name": "app-node-1",
+      "role": "application",
+      "node_exporter": "node-exporter:9100",
+      "cadvisor": "cadvisor:8080",
+      "docker_metrics": "docker-metrics:9104"
+    },
+    {
+      "name": "db-node-1",
+      "role": "database",
+      "postgres_exporter": "postgres-exporter:9187"
+    },
+    {
+      "name": "cache-node-1",
+      "role": "cache",
+      "redis_exporter": "redis-exporter:9121"
+    }
+  ]
+}

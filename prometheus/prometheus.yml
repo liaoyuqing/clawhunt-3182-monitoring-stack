@@ -1,0 +1,47 @@
+global:
+  scrape_interval: __SCRAPE_INTERVAL__
+  evaluation_interval: __SCRAPE_INTERVAL__
+  external_labels:
+    environment: __ENVIRONMENT__
+    stack: clawhunt-monitoring
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["prometheus:9090"]
+
+  - job_name: node
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/app.json"]
+    relabel_configs:
+      - source_labels: [node]
+        target_label: instance
+
+  - job_name: cadvisor
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/cadvisor.json"]
+    relabel_configs:
+      - source_labels: [node]
+        target_label: instance
+      - source_labels: [node]
+        target_label: host_node
+
+  - job_name: docker-metrics
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/docker.json"]
+
+  - job_name: postgres
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/db.json"]
+
+  - job_name: redis
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/redis.json"]

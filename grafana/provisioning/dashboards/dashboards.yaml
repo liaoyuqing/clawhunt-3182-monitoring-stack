@@ -1,0 +1,14 @@
+apiVersion: 1
+
+providers:
+  - name: clawhunt-dashboards
+    orgId: 1
+    folder: ClawHunt
+    folderUid: clawhunt
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 10
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

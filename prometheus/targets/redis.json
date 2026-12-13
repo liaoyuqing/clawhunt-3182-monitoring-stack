@@ -1,0 +1,12 @@
+[
+  {
+    "targets": [
+      "redis-exporter:9121"
+    ],
+    "labels": {
+      "node": "cache-node-1",
+      "role": "cache",
+      "environment": "dev"
+    }
+  }
+]

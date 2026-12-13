@@ -1,0 +1,29 @@
+# Top-10 table bloat proxy: dead-tuple ratio per user table. A full bloat
+# estimate needs pgstattuple on every table; dead-tuple ratio is the cheap,
+# always-available signal and is what the dashboard surfaces for triage.
+pg_table_stats:
+  query: |
+    SELECT schemaname,
+           relname,
+           n_live_tup,
+           n_dead_tup,
+           CASE WHEN (n_live_tup + n_dead_tup) > 0
+                THEN n_dead_tup::float / (n_live_tup + n_dead_tup)
+                ELSE 0 END AS dead_ratio
+    FROM pg_stat_user_tables
+  metrics:
+    - schemaname:
+        usage: LABEL
+        description: schema name
+    - relname:
+        usage: LABEL
+        description: table name
+    - n_live_tup:
+        usage: GAUGE
+        description: estimated live tuples
+    - n_dead_tup:
+        usage: GAUGE
+        description: estimated dead tuples
+    - dead_ratio:
+        usage: GAUGE
+        description: dead tuples divided by live plus dead tuples
