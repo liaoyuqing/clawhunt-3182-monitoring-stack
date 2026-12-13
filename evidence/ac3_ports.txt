@@ -10,3 +10,13 @@ port 3000: listeners=['127.0.0.1'] loopback=1 wildcard=0
 port 9093: listeners=['127.0.0.1'] loopback=1 wildcard=0
   LAN connect 10.197.73.12:9093 -> refused/timeout (ConnectionRefusedError)
 AC3 PASS
+Get-NetTCPConnection -State Listen (LocalPort in 9090,3000,9093):
+
+LocalAddress LocalPort  State OwningProcess
+------------ ---------  ----- -------------
+127.0.0.1         9093 Listen         18572
+127.0.0.1         9090 Listen         18572
+127.0.0.1         3000 Listen         18572
+
+
+

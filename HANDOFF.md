@@ -1,25 +1,26 @@
-# HANDOFF — order 3182 delivery
+# HANDOFF — order 3182
 
-Updated: 2026-12-14 00:31 (+08:00)
+Updated 2026-12-14 06:54 (+08:00)
 
-## Where things stand
-- Work dir holds compose, prometheus/, grafana/ (provisioning + 3 dashboards), alertmanager/, postgres init, scripts, tests, README.
-- Git repo initialised, baseline commit 9d03487 (short). REQUIREMENT.md / session-id.txt / secrets are untracked.
-- Docker Desktop was stopped by the harness restart; it is running again. Images already local: postgres:16, redis:7.2-alpine, alertmanager, node-exporter, postgres-exporter, redis_exporter.
-- In flight: background pull job pwsh-98f423c7a56240f4 pulling prometheus, grafana, python:3.12-alpine, grafana-image-renderer.
-- Postgres primary+replica previously verified streaming; the container set is being recreated after a volume reset so the monitor role password matches the mounted secret.
+## Done
+- Stack runs: 13 containers up (prometheus, grafana, alertmanager, renderer, postgres primary+replica, postgres/redis exporters, redis, node-exporter, docker-metrics, 2 load generators).
+- evidence/stack.txt: compose ps, target health (5 up, cadvisor profile-gated down), sum(up)=5, replication streaming.
+- evidence/ac1_queries.json: 27/27 dashboard targets returned data (AC1 PASS).
+- evidence/ac2_login.txt: 302 to /login, signup=0, /api/admin/settings allow_sign_up=false anonymous=false, anonymous frontend settings 401 (AC2 PASS).
+- evidence/ac3_ports.txt: 9090/3000/9093 loopback only, LAN connect refused (AC3 PASS).
+- Images all local incl. grafana-image-renderer:3.11.6; renderer container up.
 
-## Remaining sequence
-1. docker compose -f docker-compose.monitoring.yml down -v (clean volumes), then up -d; wait healthy.
-2. Verify targets: curl Prometheus /api/v1/targets, expect up for node, docker-metrics, postgres, redis, prometheus.
-3. Run tests: ac1_datasource.py, ac2_login.py, ac3_ports.py, ac4_rollback.py -> evidence/*.txt.
-4. Screenshots: tests/capture_screenshots.py -> evidence/shots/{host,pg,redis}.png; login page screenshot (headless Edge).
-5. Body: delivery/solutions/IronForge/3182-v1.md, measured char count < 10000.
-6. repo-queue enqueue (no --wait), poll status, anonymous verify.
-7. REVIEW.md, then final answer to lead.
+## Running
+- AC4 rollback drill in background job.
 
-## Environment notes
-- Windows Docker credential helper was broken (logon session error); replaced by a shim, original kept as docker-credential-wincred.exe.bak-3182. If pulls fail with credentials errors, that shim is the fix point.
-- Registry mirrors: docker.1panel.live and docker.m.daocloud.io. gcr.io unreachable, hence cAdvisor is profile-gated and the host dashboard uses the docker-metrics exporter for restart counts.
-- Host ports bind 127.0.0.1 only (AC3). LAN address of this host: 192.168.0.100.
-- Grafana admin user admin; password from secrets/grafana_admin_password (git-ignored).
+## Remaining
+1. Read AC4 output; ensure redis.json restored and git status clean.
+2. Screenshots: python tests/capture_screenshots.py -> evidence/shots/{host,pg,redis}.png; login page via headless Edge.
+3. Body delivery/solutions/IronForge/3182-v1.md (<10000 chars measured).
+4. repo-queue enqueue (no --wait), poll, anonymous verify.
+5. REVIEW.md + final answer.
+
+## Ops
+- If Docker Desktop is down after a harness restart: Start-Process 'C:\Program Files\Docker\Docker\Docker Desktop.exe' then poll docker version.
+- Grafana admin password: secrets/grafana_admin_password (git-ignored).
+- Do not commit REQUIREMENT.md/session-id.txt/HANDOFF/secrets.

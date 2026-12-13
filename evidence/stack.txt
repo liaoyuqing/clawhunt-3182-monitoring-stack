@@ -1,0 +1,23 @@
+﻿captured_at 2026-12-14T06:53:48.7812297+08:00 docker compose ps:
+mon-alertmanager Up 54 seconds
+mon-docker-metrics Up 54 seconds
+mon-grafana Up 54 seconds
+mon-loadgen-cache Up 54 seconds
+mon-loadgen-db Up 54 seconds
+mon-node-exporter Up 54 seconds
+mon-postgres Up 54 seconds (healthy)
+mon-postgres-exporter Up 54 seconds
+mon-postgres-replica Up 54 seconds (healthy)
+mon-prometheus Up 54 seconds
+mon-redis Up 54 seconds (healthy)
+mon-redis-exporter Up 54 seconds
+mon-renderer Up 42 seconds
+prometheus targets:
+cadvisor http://cadvisor:8080/metrics down
+docker-metrics http://docker-metrics:9104/metrics up
+node http://node-exporter:9100/metrics up
+postgres http://postgres-exporter:9187/metrics up
+prometheus http://prometheus:9090/metrics up
+redis http://redis-exporter:9121/metrics up
+prometheus up count: {"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797202429.690,"5"]}]}}
+postgres replication: streaming lag=464

@@ -197,8 +197,8 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "Disk usage (worst filesystem)",
-      "description": "Worst mounted filesystem usage per node, tmpfs/devtmpfs excluded",
+      "title": "Disk usage (root/data filesystem)",
+      "description": "Root or Docker data filesystem usage; tmpfs, 9p and pseudo mounts excluded",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -244,7 +244,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (node) (100 * (1 - node_filesystem_avail_bytes{environment=~\"$environment\",node=~\"$node\",fstype!~\"tmpfs|devtmpfs|squashfs\"} / node_filesystem_size_bytes{environment=~\"$environment\",node=~\"$node\",fstype!~\"tmpfs|devtmpfs|squashfs\"}))",
+          "expr": "max by (node) (100 * (1 - node_filesystem_avail_bytes{environment=~\"$environment\",node=~\"$node\",fstype=~\"ext4|xfs|btrfs\",mountpoint=~\"/|/var/lib|/mnt/docker-desktop-disk\"} / node_filesystem_size_bytes{environment=~\"$environment\",node=~\"$node\",fstype=~\"ext4|xfs|btrfs\",mountpoint=~\"/|/var/lib|/mnt/docker-desktop-disk\"}))",
           "legendFormat": "{{node}}",
           "instant": false,
           "range": true,
@@ -258,8 +258,8 @@
     {
       "id": 4,
       "type": "timeseries",
-      "title": "Inode usage (worst filesystem)",
-      "description": "Worst inode usage per node",
+      "title": "Inode usage (root/data filesystem)",
+      "description": "Root or Docker data filesystem inode usage; tmpfs, 9p and pseudo mounts excluded",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -305,7 +305,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (node) (100 * (1 - node_filesystem_files_free{environment=~\"$environment\",node=~\"$node\",fstype!~\"tmpfs|devtmpfs|squashfs\"} / node_filesystem_files{environment=~\"$environment\",node=~\"$node\",fstype!~\"tmpfs|devtmpfs|squashfs\"}))",
+          "expr": "max by (node) (100 * (1 - node_filesystem_files_free{environment=~\"$environment\",node=~\"$node\",fstype=~\"ext4|xfs|btrfs\",mountpoint=~\"/|/var/lib|/mnt/docker-desktop-disk\"} / node_filesystem_files{environment=~\"$environment\",node=~\"$node\",fstype=~\"ext4|xfs|btrfs\",mountpoint=~\"/|/var/lib|/mnt/docker-desktop-disk\"}))",
           "legendFormat": "{{node}}",
           "instant": false,
           "range": true,

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T21:57:17.449754+00:00",
+  "generated_at": "2026-12-13T22:56:00.110371+00:00",
   "prometheus": "http://127.0.0.1:9090",
   "dashboards": [
     {
@@ -15,7 +15,7 @@
             "metric": {
               "node": "app-node-1"
             },
-            "value": "10.07188249933337"
+            "value": "8.907875144457293"
           }
         },
         {
@@ -31,31 +31,31 @@
               "node": "app-node-1",
               "role": "application"
             },
-            "value": "8.081180966397127"
+            "value": "7.896793908179111"
           }
         },
         {
-          "panel": "Disk usage (worst filesystem)",
-          "expr": "max by (node) (100 * (1 - node_filesystem_avail_bytes{environment=~\"dev\",node=~\".*\",fstype!~\"tmpfs|devtmpfs|squashfs\"} / node_filesystem_size_bytes{environment=~\"dev\",node=~\".*\",fstype!~\"tmpfs|devtmpfs|squashfs\"}))",
+          "panel": "Disk usage (root/data filesystem)",
+          "expr": "max by (node) (100 * (1 - node_filesystem_avail_bytes{environment=~\"dev\",node=~\".*\",fstype=~\"ext4|xfs|btrfs\",mountpoint=~\"/|/var/lib|/mnt/docker-desktop-disk\"} / node_filesystem_size_bytes{environment=~\"dev\",node=~\".*\",fstype=~\"ext4|xfs|btrfs\",mountpoint=~\"/|/var/lib|/mnt/docker-desktop-disk\"}))",
           "error": null,
           "series": 1,
           "sample": {
             "metric": {
               "node": "app-node-1"
             },
-            "value": "100"
+            "value": "5.828140188010478"
           }
         },
         {
-          "panel": "Inode usage (worst filesystem)",
-          "expr": "max by (node) (100 * (1 - node_filesystem_files_free{environment=~\"dev\",node=~\".*\",fstype!~\"tmpfs|devtmpfs|squashfs\"} / node_filesystem_files{environment=~\"dev\",node=~\".*\",fstype!~\"tmpfs|devtmpfs|squashfs\"}))",
+          "panel": "Inode usage (root/data filesystem)",
+          "expr": "max by (node) (100 * (1 - node_filesystem_files_free{environment=~\"dev\",node=~\".*\",fstype=~\"ext4|xfs|btrfs\",mountpoint=~\"/|/var/lib|/mnt/docker-desktop-disk\"} / node_filesystem_files{environment=~\"dev\",node=~\".*\",fstype=~\"ext4|xfs|btrfs\",mountpoint=~\"/|/var/lib|/mnt/docker-desktop-disk\"}))",
           "error": null,
           "series": 1,
           "sample": {
             "metric": {
               "node": "app-node-1"
             },
-            "value": "99.60106382978722"
+            "value": "0.1580759882926941"
           }
         },
         {
@@ -67,7 +67,7 @@
             "metric": {
               "node": "app-node-1"
             },
-            "value": "51.5954137410008"
+            "value": "46.93750555604942"
           }
         },
         {
@@ -79,7 +79,7 @@
             "metric": {
               "node": "app-node-1"
             },
-            "value": "1190.9163629899567"
+            "value": "1173.2376211218775"
           }
         },
         {
@@ -96,7 +96,7 @@
               "node": "app-node-1",
               "role": "application"
             },
-            "value": "2.91"
+            "value": "2.64"
           }
         },
         {
@@ -113,7 +113,7 @@
               "node": "app-node-1",
               "role": "application"
             },
-            "value": "2"
+            "value": "1.25"
           }
         },
         {
@@ -130,14 +130,14 @@
               "node": "app-node-1",
               "role": "application"
             },
-            "value": "0.94"
+            "value": "0.49"
           }
         },
         {
           "panel": "Container restarts (Docker RestartCount)",
           "expr": "container_restarts_total{environment=~\"dev\",node=~\".*\"}",
           "error": null,
-          "series": 12,
+          "series": 13,
           "sample": {
             "metric": {
               "__name__": "container_restarts_total",
@@ -175,7 +175,7 @@
           }
         }
       ],
-      "series_total": 23
+      "series_total": 24
     },
     {
       "uid": "pg",
@@ -198,7 +198,7 @@
           "series": 1,
           "sample": {
             "metric": {},
-            "value": "351.4444444444444"
+            "value": "341.9333333333333"
           }
         },
         {
@@ -218,7 +218,7 @@
               "role": "database",
               "server": "postgres:5432"
             },
-            "value": "0.15032911952941178"
+            "value": "0.15029337325"
           }
         },
         {
@@ -230,7 +230,7 @@
             "metric": {
               "application_name": "walreceiver"
             },
-            "value": "592"
+            "value": "456"
           }
         },
         {
@@ -250,7 +250,7 @@
           "series": 1,
           "sample": {
             "metric": {},
-            "value": "24542231"
+            "value": "24173591"
           }
         },
         {
@@ -265,12 +265,12 @@
               "instance": "postgres-exporter:9187",
               "job": "postgres",
               "node": "db-node-1",
-              "relname": "pgbench_branches",
+              "relname": "pgbench_accounts",
               "role": "database",
               "schemaname": "public",
               "server": "postgres:5432"
             },
-            "value": "0.9807692307692307"
+            "value": "0.02031859239375355"
           }
         },
         {
@@ -280,7 +280,7 @@
           "series": 1,
           "sample": {
             "metric": {},
-            "value": "99.9985203554698"
+            "value": "100"
           }
         }
       ],
@@ -303,7 +303,7 @@
               "node": "cache-node-1",
               "role": "cache"
             },
-            "value": "98.77643585205078"
+            "value": "98.77662658691406"
           }
         },
         {
@@ -313,7 +313,7 @@
           "series": 1,
           "sample": {
             "metric": {},
-            "value": "71.16104868913857"
+            "value": "72.3368114535307"
           }
         },
         {
@@ -340,7 +340,7 @@
           "series": 1,
           "sample": {
             "metric": {},
-            "value": "57.99999999999999"
+            "value": "60.39999999999999"
           }
         },
         {
@@ -350,7 +350,7 @@
           "series": 1,
           "sample": {
             "metric": {},
-            "value": "20615"
+            "value": "10267"
           }
         },
         {
@@ -360,7 +360,7 @@
           "series": 1,
           "sample": {
             "metric": {},
-            "value": "152.88888888888886"
+            "value": "158.37777777777777"
           }
         },
         {

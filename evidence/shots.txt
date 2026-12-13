@@ -1,0 +1,37 @@
+Screenshot inventory (server-side rendered by the Grafana image renderer; login page by headless Edge)
+
+file: evidence/shots/host.png  bytes=97591  dashboard_uid=host  title=Host · CPU / Memory / Disk / Network  targets=12  series_total=24
+  panel=CPU usage series=1 last=8.907875144457293 node=app-node-1
+  panel=Memory usage series=1 last=7.896793908179111 instance=app-node-1,node=app-node-1
+  panel=Disk usage (root/data filesystem) series=1 last=5.828140188010478 node=app-node-1
+  panel=Inode usage (root/data filesystem) series=1 last=0.1580759882926941 node=app-node-1
+  panel=Network traffic series=1 last=46.93750555604942 node=app-node-1
+  panel=Network traffic series=1 last=1173.2376211218775 node=app-node-1
+  panel=System load series=1 last=2.64 instance=app-node-1,node=app-node-1
+  panel=System load series=1 last=1.25 instance=app-node-1,node=app-node-1
+  panel=System load series=1 last=0.49 instance=app-node-1,node=app-node-1
+  panel=Container restarts (Docker RestartCount) series=13 last=0 instance=docker-metrics:9104,name=mon-docker-metrics,node=app-node-1
+  panel=Scrape targets up series=1 last=4 
+  panel=Scrape targets up series=1 last=5 
+
+file: evidence/shots/pg.png  bytes=162194  dashboard_uid=pg  title=PostgreSQL · Connections / TPS / Replication / Bloat  targets=8  series_total=20
+  panel=Connections vs max_connections series=1 last=4 
+  panel=Transactions per second series=1 last=341.9333333333333 
+  panel=Statement mean execution time (top 10) series=10 last=0.15029337325 datname=appdb,instance=postgres-exporter:9187,node=db-node-1,queryid=-11391618518959119
+  panel=Replication lag series=1 last=456 
+  panel=Deadlocks (5m increase) series=1 last=0 
+  panel=Database size series=1 last=24173591 
+  panel=Top 10 tables by dead-tuple ratio series=4 last=0.02031859239375355 instance=postgres-exporter:9187,node=db-node-1
+  panel=Cache hit ratio series=1 last=100 
+
+file: evidence/shots/redis.png  bytes=91538  dashboard_uid=redis  title=Redis · Memory / Hit Rate / Clients / Evictions  targets=7  series_total=7
+  panel=Memory usage series=1 last=98.77662658691406 instance=redis-exporter:9121,node=cache-node-1
+  panel=Keyspace hit rate series=1 last=72.3368114535307 
+  panel=Connected clients series=1 last=1 instance=redis-exporter:9121,node=cache-node-1
+  panel=Evicted keys per second series=1 last=60.39999999999999 
+  panel=Evicted keys (total) series=1 last=10267 
+  panel=Commands processed per second series=1 last=158.37777777777777 
+  panel=Expired keys per second series=1 last=0 
+
+file: evidence/shots/login.png  page=/login  visible=Welcome to Grafana card, Email or username, Password, Log in button, Forgot your password link; no sign-up entry
+file: evidence/shots/pg.png  note=PostgreSQL dashboard rendered with the admin session; 8 panels

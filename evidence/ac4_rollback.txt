@@ -1,0 +1,12 @@
+AC4 rollback drill started 22:54:01
+[22:54:01] before: GET /api/dashboards/uid/redis -> 200 panels=7 file_exists=True
+[22:54:01] deleted grafana/dashboards/redis.json from the provisioning bind mount
+[22:54:07] after delete: API returns 404 (dashboard removed)
+[22:54:07] rollback: git checkout -- grafana/dashboards/redis.json
+git checkout exit=0 
+[22:54:07] rollback: docker compose up -d
+compose exit=0
+file restored: True
+[22:54:16] after rollback: API returns 200 panels=7
+uid=redis panels_before=7 panels_after=7
+AC4 PASS

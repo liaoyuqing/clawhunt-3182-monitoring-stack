@@ -8,5 +8,6 @@ REQUIREMENT.md
 session-id.txt
 REVIEW.md
 BLOCKER.md
+HANDOFF.md
 __pycache__/
 *.pyc
