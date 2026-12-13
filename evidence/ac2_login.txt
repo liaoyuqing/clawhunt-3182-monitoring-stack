@@ -1,0 +1,6 @@
+GET / -> 302 Location: /login
+GET /login -> signup links: 0
+GET /api/settings (admin) -> 404 (Grafana 11 serves operator settings at /api/admin/settings)
+GET /api/frontend/settings (anonymous) -> 401 (settings not readable without login)
+GET /api/admin/settings -> 200 allow_sign_up='false' auth.anonymous.enabled='false'
+login page title token present: True

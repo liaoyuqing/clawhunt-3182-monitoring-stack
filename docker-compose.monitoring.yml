@@ -166,7 +166,7 @@ services:
     container_name: mon-postgres-exporter
     restart: unless-stopped
     environment:
-      DATA_SOURCE_URI: postgresql://postgres:5432/appdb?sslmode=disable
+      DATA_SOURCE_URI: postgres:5432/appdb?sslmode=disable
       DATA_SOURCE_USER: monitor
       DATA_SOURCE_PASS_FILE: /run/secrets/pg_monitor_password
       PG_EXPORTER_EXTEND_QUERY_PATH: /etc/postgres-exporter/queries.yaml
@@ -230,7 +230,7 @@ services:
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
-      - /:/host/root:ro,rslave
+      - /:/host/root:ro
     ports:
       - "127.0.0.1:9100:9100"
     logging: *default-logging
@@ -264,6 +264,8 @@ services:
     container_name: mon-docker-metrics
     restart: unless-stopped
     command: ["python", "/app/docker_metrics.py", "--listen", "0.0.0.0:9104"]
+    environment:
+      CONTAINER_FILTER_PROJECT: clawhunt-monitoring
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./scripts/docker_metrics.py:/app/docker_metrics.py:ro

@@ -1,0 +1,380 @@
+{
+  "generated_at": "2026-12-13T21:57:17.449754+00:00",
+  "prometheus": "http://127.0.0.1:9090",
+  "dashboards": [
+    {
+      "uid": "host",
+      "title": "Host \u00b7 CPU / Memory / Disk / Network",
+      "panels": [
+        {
+          "panel": "CPU usage",
+          "expr": "100 - (avg by (node) (rate(node_cpu_seconds_total{mode=\"idle\",environment=~\"dev\",node=~\".*\"}[1m])) * 100)",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "node": "app-node-1"
+            },
+            "value": "10.07188249933337"
+          }
+        },
+        {
+          "panel": "Memory usage",
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes{environment=~\"dev\",node=~\".*\"} / node_memory_MemTotal_bytes{environment=~\"dev\",node=~\".*\"})",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "environment": "dev",
+              "instance": "app-node-1",
+              "job": "node",
+              "node": "app-node-1",
+              "role": "application"
+            },
+            "value": "8.081180966397127"
+          }
+        },
+        {
+          "panel": "Disk usage (worst filesystem)",
+          "expr": "max by (node) (100 * (1 - node_filesystem_avail_bytes{environment=~\"dev\",node=~\".*\",fstype!~\"tmpfs|devtmpfs|squashfs\"} / node_filesystem_size_bytes{environment=~\"dev\",node=~\".*\",fstype!~\"tmpfs|devtmpfs|squashfs\"}))",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "node": "app-node-1"
+            },
+            "value": "100"
+          }
+        },
+        {
+          "panel": "Inode usage (worst filesystem)",
+          "expr": "max by (node) (100 * (1 - node_filesystem_files_free{environment=~\"dev\",node=~\".*\",fstype!~\"tmpfs|devtmpfs|squashfs\"} / node_filesystem_files{environment=~\"dev\",node=~\".*\",fstype!~\"tmpfs|devtmpfs|squashfs\"}))",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "node": "app-node-1"
+            },
+            "value": "99.60106382978722"
+          }
+        },
+        {
+          "panel": "Network traffic",
+          "expr": "sum by (node) (rate(node_network_receive_bytes_total{environment=~\"dev\",node=~\".*\",device!~\"lo|veth.*|docker.*|br-.*\"}[1m]))",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "node": "app-node-1"
+            },
+            "value": "51.5954137410008"
+          }
+        },
+        {
+          "panel": "Network traffic",
+          "expr": "sum by (node) (rate(node_network_transmit_bytes_total{environment=~\"dev\",node=~\".*\",device!~\"lo|veth.*|docker.*|br-.*\"}[1m]))",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "node": "app-node-1"
+            },
+            "value": "1190.9163629899567"
+          }
+        },
+        {
+          "panel": "System load",
+          "expr": "node_load1{environment=~\"dev\",node=~\".*\"}",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "__name__": "node_load1",
+              "environment": "dev",
+              "instance": "app-node-1",
+              "job": "node",
+              "node": "app-node-1",
+              "role": "application"
+            },
+            "value": "2.91"
+          }
+        },
+        {
+          "panel": "System load",
+          "expr": "node_load5{environment=~\"dev\",node=~\".*\"}",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "__name__": "node_load5",
+              "environment": "dev",
+              "instance": "app-node-1",
+              "job": "node",
+              "node": "app-node-1",
+              "role": "application"
+            },
+            "value": "2"
+          }
+        },
+        {
+          "panel": "System load",
+          "expr": "node_load15{environment=~\"dev\",node=~\".*\"}",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "__name__": "node_load15",
+              "environment": "dev",
+              "instance": "app-node-1",
+              "job": "node",
+              "node": "app-node-1",
+              "role": "application"
+            },
+            "value": "0.94"
+          }
+        },
+        {
+          "panel": "Container restarts (Docker RestartCount)",
+          "expr": "container_restarts_total{environment=~\"dev\",node=~\".*\"}",
+          "error": null,
+          "series": 12,
+          "sample": {
+            "metric": {
+              "__name__": "container_restarts_total",
+              "environment": "dev",
+              "image": "python:3.12-alpine",
+              "instance": "docker-metrics:9104",
+              "job": "docker-metrics",
+              "name": "mon-docker-metrics",
+              "node": "app-node-1",
+              "project": "clawhunt-monitoring",
+              "role": "application",
+              "service": "docker-metrics"
+            },
+            "value": "0"
+          }
+        },
+        {
+          "panel": "Scrape targets up",
+          "expr": "sum(up{environment=~\"dev\"})",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "4"
+          }
+        },
+        {
+          "panel": "Scrape targets up",
+          "expr": "count(up{environment=~\"dev\"})",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "5"
+          }
+        }
+      ],
+      "series_total": 23
+    },
+    {
+      "uid": "pg",
+      "title": "PostgreSQL \u00b7 Connections / TPS / Replication / Bloat",
+      "panels": [
+        {
+          "panel": "Connections vs max_connections",
+          "expr": "100 * sum(pg_stat_database_numbackends{environment=~\"dev\",datname=\"appdb\"}) / max(pg_settings_max_connections{environment=~\"dev\"})",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "4"
+          }
+        },
+        {
+          "panel": "Transactions per second",
+          "expr": "sum(rate(pg_stat_database_xact_commit{environment=~\"dev\",datname=\"appdb\"}[1m])) + sum(rate(pg_stat_database_xact_rollback{environment=~\"dev\",datname=\"appdb\"}[1m]))",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "351.4444444444444"
+          }
+        },
+        {
+          "panel": "Statement mean execution time (top 10)",
+          "expr": "topk(10, pg_stat_statements_mean_exec_seconds{environment=~\"dev\"})",
+          "error": null,
+          "series": 10,
+          "sample": {
+            "metric": {
+              "__name__": "pg_stat_statements_mean_exec_seconds",
+              "datname": "appdb",
+              "environment": "dev",
+              "instance": "postgres-exporter:9187",
+              "job": "postgres",
+              "node": "db-node-1",
+              "queryid": "-11391618518959119",
+              "role": "database",
+              "server": "postgres:5432"
+            },
+            "value": "0.15032911952941178"
+          }
+        },
+        {
+          "panel": "Replication lag",
+          "expr": "max by (application_name) (pg_stat_replication_pg_wal_lsn_diff{environment=~\"dev\"})",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "application_name": "walreceiver"
+            },
+            "value": "592"
+          }
+        },
+        {
+          "panel": "Deadlocks (5m increase)",
+          "expr": "sum(increase(pg_stat_database_deadlocks{environment=~\"dev\",datname=\"appdb\"}[5m]))",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "0"
+          }
+        },
+        {
+          "panel": "Database size",
+          "expr": "max(pg_database_size_bytes{environment=~\"dev\",datname=\"appdb\"})",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "24542231"
+          }
+        },
+        {
+          "panel": "Top 10 tables by dead-tuple ratio",
+          "expr": "topk(10, pg_table_stats_dead_ratio{environment=~\"dev\"})",
+          "error": null,
+          "series": 4,
+          "sample": {
+            "metric": {
+              "__name__": "pg_table_stats_dead_ratio",
+              "environment": "dev",
+              "instance": "postgres-exporter:9187",
+              "job": "postgres",
+              "node": "db-node-1",
+              "relname": "pgbench_branches",
+              "role": "database",
+              "schemaname": "public",
+              "server": "postgres:5432"
+            },
+            "value": "0.9807692307692307"
+          }
+        },
+        {
+          "panel": "Cache hit ratio",
+          "expr": "100 * sum(rate(pg_stat_database_blks_hit{environment=~\"dev\",datname=\"appdb\"}[1m])) / clamp_min(sum(rate(pg_stat_database_blks_hit{environment=~\"dev\",datname=\"appdb\"}[1m])) + sum(rate(pg_stat_database_blks_read{environment=~\"dev\",datname=\"appdb\"}[1m])), 1)",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "99.9985203554698"
+          }
+        }
+      ],
+      "series_total": 20
+    },
+    {
+      "uid": "redis",
+      "title": "Redis \u00b7 Memory / Hit Rate / Clients / Evictions",
+      "panels": [
+        {
+          "panel": "Memory usage",
+          "expr": "100 * redis_memory_used_bytes{environment=~\"dev\"} / clamp_min(redis_memory_max_bytes{environment=~\"dev\"}, 1)",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "environment": "dev",
+              "instance": "redis-exporter:9121",
+              "job": "redis",
+              "node": "cache-node-1",
+              "role": "cache"
+            },
+            "value": "98.77643585205078"
+          }
+        },
+        {
+          "panel": "Keyspace hit rate",
+          "expr": "100 * sum(rate(redis_keyspace_hits_total{environment=~\"dev\"}[1m])) / clamp_min(sum(rate(redis_keyspace_hits_total{environment=~\"dev\"}[1m])) + sum(rate(redis_keyspace_misses_total{environment=~\"dev\"}[1m])), 1)",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "71.16104868913857"
+          }
+        },
+        {
+          "panel": "Connected clients",
+          "expr": "redis_connected_clients{environment=~\"dev\"}",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {
+              "__name__": "redis_connected_clients",
+              "environment": "dev",
+              "instance": "redis-exporter:9121",
+              "job": "redis",
+              "node": "cache-node-1",
+              "role": "cache"
+            },
+            "value": "1"
+          }
+        },
+        {
+          "panel": "Evicted keys per second",
+          "expr": "sum(rate(redis_evicted_keys_total{environment=~\"dev\"}[1m]))",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "57.99999999999999"
+          }
+        },
+        {
+          "panel": "Evicted keys (total)",
+          "expr": "sum(redis_evicted_keys_total{environment=~\"dev\"})",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "20615"
+          }
+        },
+        {
+          "panel": "Commands processed per second",
+          "expr": "sum(rate(redis_commands_processed_total{environment=~\"dev\"}[1m]))",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "152.88888888888886"
+          }
+        },
+        {
+          "panel": "Expired keys per second",
+          "expr": "sum(rate(redis_expired_keys_total{environment=~\"dev\"}[1m]))",
+          "error": null,
+          "series": 1,
+          "sample": {
+            "metric": {},
+            "value": "0"
+          }
+        }
+      ],
+      "series_total": 7
+    }
+  ]
+}

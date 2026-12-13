@@ -27,3 +27,30 @@ pg_table_stats:
     - dead_ratio:
         usage: GAUGE
         description: dead tuples divided by live plus dead tuples
+# Statement-level timings from pg_stat_statements. The exporter does not
+# expose these by default; the dashboard's top-10 panel is backed by this.
+pg_stat_statements:
+  query: |
+    SELECT queryid::text AS queryid,
+           current_database() AS datname,
+           sum(calls) AS calls,
+           sum(total_exec_time) / 1000 AS total_exec_seconds,
+           avg(mean_exec_time) / 1000 AS mean_exec_seconds
+    FROM pg_stat_statements
+    GROUP BY queryid
+  metrics:
+    - queryid:
+        usage: LABEL
+        description: statement fingerprint
+    - datname:
+        usage: LABEL
+        description: database name
+    - calls:
+        usage: COUNTER
+        description: number of executions
+    - total_exec_seconds:
+        usage: COUNTER
+        description: total execution time in seconds
+    - mean_exec_seconds:
+        usage: GAUGE
+        description: mean execution time in seconds

@@ -23,9 +23,12 @@ def listener_rows(ports):
                 if ":" not in local:
                     continue
                 host, port = local.rsplit(":", 1)
-                if port.isdigit() and int(port) in ports:
-                    rows.append((host.strip("[]"), int(port), parts[3]))
+                state = parts[3].upper()
+                if port.isdigit() and int(port) in ports and state in ("LISTENING", "LISTEN"):
+                    rows.append((host.strip("[]"), int(port), state))
     except FileNotFoundError:
+        pass
+    if not rows:
         output = subprocess.run(["ss", "-lnt"], capture_output=True, text=True, timeout=30).stdout
         for line in output.splitlines():
             match = re.search(r"(\S+):(\d+)\s+", line)

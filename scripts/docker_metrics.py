@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SOCKET_PATH = os.environ.get("DOCKER_SOCKET", "/var/run/docker.sock")
+PROJECT_FILTER = os.environ.get("CONTAINER_FILTER_PROJECT", "")
 
 
 def _decode_chunked(body):
@@ -65,6 +66,9 @@ def collect():
     for item in docker_get("/containers/json?all=1"):
         detail = docker_get("/containers/%s/json" % item["Id"])
         labels = (detail.get("Config") or {}).get("Labels") or {}
+        project = labels.get("com.docker.compose.project", "")
+        if PROJECT_FILTER and project != PROJECT_FILTER:
+            continue
         name = (item.get("Names") or ["/unknown"])[0].lstrip("/")
         state = detail.get("State") or {}
         base = 'name="%s",service="%s",project="%s",image="%s"' % (
@@ -110,7 +114,7 @@ def main():
     args = parser.parse_args()
     host, port = args.listen.rsplit(":", 1)
     server = ThreadingHTTPServer((host, int(port)), Handler)
-    print("docker metrics exporter listening on %s", flush=True)
+    print("docker metrics exporter listening on %s:%s" % (host, port), flush=True)
     server.serve_forever()
 
 

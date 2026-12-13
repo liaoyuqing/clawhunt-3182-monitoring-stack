@@ -16,7 +16,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-DASHBOARDS = [("host", "Host"), ("pg", "PostgreSQL"), ("redis", "Redis")]
+DASHBOARDS = [("host", "host", "Host"), ("postgres", "pg", "PostgreSQL"), ("redis", "redis", "Redis")]
 
 
 def render(expr, environment):
@@ -52,8 +52,8 @@ def main():
 
     failures = []
     report = {"generated_at": datetime.now(timezone.utc).isoformat(), "prometheus": args.prometheus, "dashboards": []}
-    for uid, label in DASHBOARDS:
-        path = Path(args.dashboards) / (uid + ".json")
+    for filename, uid, label in DASHBOARDS:
+        path = Path(args.dashboards) / (filename + ".json")
         dashboard = json.loads(path.read_text(encoding="utf-8"))
         entry = {"uid": uid, "title": dashboard["title"], "panels": []}
         total_series = 0

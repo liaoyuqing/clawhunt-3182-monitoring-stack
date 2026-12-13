@@ -196,8 +196,8 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "Slow statements (mean exec over 100 ms)",
-      "description": "Statement fingerprints whose mean execution time exceeds 100 ms",
+      "title": "Statement mean execution time (top 10)",
+      "description": "Top 10 statement fingerprints by mean execution time from pg_stat_statements",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -243,8 +243,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count((pg_stat_statements_total_exec_time{environment=~\"$environment\"} / 1000) / clamp_min(pg_stat_statements_calls{environment=~\"$environment\"}, 1) > 0.1)",
-          "legendFormat": "statements",
+          "expr": "topk(10, pg_stat_statements_mean_exec_seconds{environment=~\"$environment\"})",
+          "legendFormat": "{{queryid}}",
           "instant": false,
           "range": true,
           "datasource": {
